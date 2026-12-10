@@ -4,7 +4,8 @@
 
 The companion experience for **MatchApp Ai** — *Your new Entertainment Ai*. Talk to **Jonas** and **Aureya**, two AI hosts who help you find your next movie or series by mood, and point you to where it streams.
 
-- 🌐 **Try MatchApp Ai:** [matchapp.tv](https://matchapp.tv)
+- 🌐 **Web companion:** [matchapp-ai.vercel.app](https://matchapp-ai.vercel.app)
+- 🎬 **Main MatchApp Ai site:** [matchapp.tv](https://matchapp.tv)
 - ▶️ **Android app:** [Google Play](https://play.google.com/store/apps/details?id=com.jonas.papercup)
 - 💻 **Main website repo:** [jonasdesouzajr-maker/matchapp.tv](https://github.com/jonasdesouzajr-maker/matchapp.tv)
 
@@ -37,7 +38,7 @@ A TypeScript web app: React 19 + Vite + TanStack Router/Start, Tailwind CSS 4, b
 ### Run it
 
 ```bash
-npm install
+npm ci
 npm run dev        # dev server on http://localhost:8080
 ```
 
