@@ -42,6 +42,10 @@ npm ci
 npm run dev        # dev server on http://localhost:8080
 ```
 
+### Optional federated sign-in
+
+The companion screen works without sign-in. For deployments using the authentication broker, register `/api/auth/callback/grok-google` and `/api/auth/callback/grok-x` on the deployed origin before turning on sign-in. Better Auth 1.7 uses the social sign-in routes. See [the upgrade guide](https://better-auth.com/docs/1.6/guides/1-7-upgrade-guide).
+
 ### Useful scripts
 
 Run tests in a clean checkout with Node 24. The suite checks the voice and face files for both hosts. Four checks require the original Grok authoring documents and skip when those files are absent.
