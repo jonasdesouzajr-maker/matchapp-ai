@@ -90,7 +90,6 @@ export function Companion() {
 
   const [mode, setMode] = useState<Mode>("ready");
   const [who, setWho] = useState<FaceId>("jonas");
-  const [speaker, setSpeaker] = useState<FaceId | null>(null);
   const [line, setLine] = useState<Line | null>(null);
   const [draft, setDraft] = useState("");
   const [awake, setAwake] = useState(false);
@@ -127,9 +126,10 @@ export function Companion() {
   }, []);
 
   useEffect(() => {
+    const audio = audioRef.current;
     return () => {
       cancelAnimationFrame(pumpRef.current);
-      audioRef.current?.pause();
+      audio?.pause();
       recRef.current?.stop();
       graphRef.current?.ctx.close().catch(() => {});
     };
@@ -205,7 +205,6 @@ export function Companion() {
     window.speechSynthesis?.cancel();
     recRef.current?.stop();
     stopPump();
-    setSpeaker(null);
     setModeBoth("ready");
     setHeard("");
     heardRef.current = "";
@@ -242,7 +241,6 @@ export function Companion() {
     audio.pause();
     stopPump();
     window.speechSynthesis?.cancel();
-    setSpeaker(persona);
     setLine(next);
     setMicNote("");
     setHeard("");
@@ -253,7 +251,6 @@ export function Companion() {
       const finish = () => {
         if (token !== tokenRef.current) return resolve();
         stopPump();
-        setSpeaker(null);
         setModeBoth("ready");
         resolve();
       };

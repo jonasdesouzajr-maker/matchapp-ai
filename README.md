@@ -4,7 +4,8 @@
 
 The companion experience for **MatchApp Ai** — *Your new Entertainment Ai*. Talk to **Jonas** and **Aureya**, two AI hosts who help you find your next movie or series by mood, and point you to where it streams.
 
-- 🌐 **Try MatchApp Ai:** [matchapp.tv](https://matchapp.tv)
+- 🌐 **Web companion:** [matchapp-ai.vercel.app](https://matchapp-ai.vercel.app)
+- 🎬 **Main MatchApp Ai site:** [matchapp.tv](https://matchapp.tv)
 - ▶️ **Android app:** [Google Play](https://play.google.com/store/apps/details?id=com.jonas.papercup)
 - 💻 **Main website repo:** [jonasdesouzajr-maker/matchapp.tv](https://github.com/jonasdesouzajr-maker/matchapp.tv)
 
@@ -37,11 +38,19 @@ A TypeScript web app: React 19 + Vite + TanStack Router/Start, Tailwind CSS 4, b
 ### Run it
 
 ```bash
-npm install
+npm ci
 npm run dev        # dev server on http://localhost:8080
 ```
 
+### Optional federated sign-in
+
+The companion screen works without sign-in. For deployments using the authentication broker, register `/api/auth/callback/grok-google` and `/api/auth/callback/grok-x` on the deployed origin before turning on sign-in. Better Auth 1.7 uses the social sign-in routes. See [the upgrade guide](https://better-auth.com/docs/1.6/guides/1-7-upgrade-guide).
+
 ### Useful scripts
+
+Run tests in a clean checkout with Node 24. The suite checks the voice and face files for both hosts. Four checks require the original Grok authoring documents and skip when those files are absent.
+
+For a local build, leave `DATABASE_URL` unset. If it points to a database, the build applies pending migrations there. [Report a security issue privately](SECURITY.md).
 
 ```bash
 npm run build      # production build + database migrations
