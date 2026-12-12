@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Mic, Send, Square, X } from "lucide-react";
 import { FaceStage } from "@/components/living-face";
 import { FACES, type FaceId } from "@/lib/faces";
-import { LINES, PROMPTS, matchLine, speechLanguage, type Line, type LineId } from "@/lib/lines";
+import { LINES, PROMPTS, matchLine, speechLanguage, tonightFor, type Line, type LineId } from "@/lib/lines";
 import { readSpeech, type FaceDrive, type Viseme } from "@/lib/speech-drive";
 import { speakCaption } from "@/lib/voice-playback";
 
@@ -25,13 +25,6 @@ type SpeechWindow = Window & {
 };
 
 const PERSONA_KEY = "matchapp-ai-persona";
-
-const TONIGHT: { kicker: string; title: string; note: string; id: LineId }[] = [
-  { kicker: "Warm", title: "The Intern", note: "Gentle, funny, easy to sink into", id: "feelgood" },
-  { kicker: "Live", title: "A match on", note: "Stay with it while it happens", id: "sports" },
-  { kicker: "Anime", title: "Spy x Family", note: "Bright, one perfect episode", id: "anime" },
-  { kicker: "Where", title: "Name a title", note: "Points you to where it plays", id: "where" },
-];
 
 function FadingName({ name, live }: { name: string; live: boolean }) {
   const [shown, setShown] = useState(name);
@@ -130,7 +123,7 @@ export function Companion() {
     return () => {
       cancelAnimationFrame(pumpRef.current);
       audio?.pause();
-      recRef.current?.stop();
+      cancelRecognition();
       graphRef.current?.ctx.close().catch(() => {});
     };
   }, []);
@@ -196,14 +189,22 @@ export function Companion() {
     pumpRef.current = requestAnimationFrame(() => pump(token, persona));
   }
 
+  // stop() can still fire a final transcript after a typed reply or a host change.
+  function cancelRecognition() {
+    const rec = recRef.current;
+    if (!rec) return;
+    recRef.current = null;
+    rec.onresult = rec.onerror = rec.onend = null;
+    rec.stop();
+  }
+
   function stop() {
     wakeGen.current += 1;
     tokenRef.current += 1;
     answeredRef.current = true;
-    heardRef.current = "";
     audioRef.current?.pause();
     window.speechSynthesis?.cancel();
-    recRef.current?.stop();
+    cancelRecognition();
     stopPump();
     setModeBoth("ready");
     setHeard("");
@@ -232,7 +233,7 @@ export function Companion() {
   function speak(persona: FaceId, id: LineId) {
     const audio = audioRef.current;
     if (!audio) return Promise.resolve();
-    recRef.current?.stop();
+    cancelRecognition();
     tokenRef.current += 1;
     const token = tokenRef.current;
     const next = LINES[persona][id];
@@ -318,6 +319,7 @@ export function Companion() {
       document.getElementById("ask")?.focus();
       return;
     }
+    cancelRecognition();
     const rec = new Ctor();
     rec.lang = speechLanguage(navigator.language);
     rec.interimResults = true;
@@ -454,7 +456,6 @@ export function Companion() {
     setOpen(true);
     skipListenRef.current = true;
     wakeGen.current += 1;
-    recRef.current?.stop();
     setAwakeBoth(true);
     setDraft("");
     void speak(whoRef.current, matchLine(trimmed));
@@ -464,7 +465,7 @@ export function Companion() {
     skipListenRef.current = true;
     if (modeRef.current === "listening") {
       wakeGen.current += 1;
-      recRef.current?.stop();
+      cancelRecognition();
       setModeBoth("ready");
     }
   }
@@ -508,7 +509,7 @@ export function Companion() {
         </section>
 
         <section className="tonight" aria-label="Tonight">
-          {TONIGHT.map((item) => (
+          {tonightFor(who).map((item) => (
             <button key={item.id} type="button" className="pick" onClick={() => playPrompt(item.id)}>
               <span className="pick-kicker">{item.kicker}</span>
               <strong>{item.title}</strong>
@@ -532,7 +533,6 @@ export function Companion() {
             ref={bubbleRef}
             type="button"
             className={bubbleClass}
-           
             onClick={onFace}
             aria-pressed={awake}
             aria-label={open ? (awake ? `${face.name} is awake. Tap to listen.` : `Wake ${face.name}`) : `Open ${face.name}`}

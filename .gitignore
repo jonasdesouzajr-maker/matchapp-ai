@@ -8,3 +8,7 @@ screenshots
 artifacts
 .env
 .env.*
+.output/
+.nitro/
+__pycache__/
+*.py[cod]

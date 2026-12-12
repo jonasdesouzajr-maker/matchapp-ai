@@ -1,3 +1,5 @@
+import { matchLine, tonightFor } from "./prompts.js";
+
 const LINES = {
   jonas: {
     greet: ["Hello, I'm Jonas, your brand new AI here on MatchApp. What can I help you with today?", "voice/jonas/greet.mp3"],
@@ -20,8 +22,13 @@ const ROLES = { jonas: ["Jonas", "Warm baritone", "He"], aureya: ["Aureya", "Sof
 const stage = document.getElementById("stage");
 const audio = document.getElementById("voice");
 const plates = [...document.querySelectorAll(".plate")];
-let who = localStorage.getItem("matchapp-ai-persona") || "jonas";
-if (!LINES[who]) who = "jonas";
+const personaKey = "matchapp-ai-persona";
+let who = "jonas";
+try {
+  if (localStorage.getItem(personaKey) === "aureya") who = "aureya";
+} catch {
+  // Voice selection still works without persistent storage.
+}
 let mode = "ready";
 let awake = false;
 let token = 0;
@@ -36,33 +43,48 @@ function speechLanguage() {
   if (lang.startsWith("es")) return "es-ES";
   return navigator.language || "en-US";
 }
-function matchLine(input) {
-  const q = input.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").trim();
-  if (!q) return "fallback";
-  if (/anime|manga|ghibli|frieren|spy x/.test(q)) return "anime";
-  if (/\b(sport|sports|futebol|football|soccer|jogo|partida)\b|\b(live|ao vivo)\b/.test(q)) return "sports";
-  if (/\b(where|onde)\b|netflix|streaming|assistir|onde passa/.test(q)) return "where";
-  if (/\b(warm|cozy|comedy|funny|gentle|comfort|quente|aconchegante|comedia|leve)\b/.test(q)) return "feelgood";
-  if (/^(hi|hello|hey|oi|ola|bom dia|boa noite)[!.?,\s]*$/.test(q) || (/\b(who are you|quem e voce)\b/.test(q) && q.length < 48)) return "greet";
-  return "fallback";
+function renderPicks() {
+  const cards = tonightFor(who).map(({ id, kicker, title, note }) => {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "pick";
+    card.dataset.line = id;
+    card.onclick = () => speak(id);
+    const label = document.createElement("span");
+    label.className = "kicker";
+    label.textContent = kicker;
+    const heading = document.createElement("strong");
+    heading.textContent = title;
+    const detail = document.createElement("span");
+    detail.textContent = note;
+    card.append(label, heading, detail);
+    return card;
+  });
+  document.querySelector(".tonight").replaceChildren(...cards);
 }
+
 function paint(next) {
   plates.forEach((img) => img.classList.toggle("is-on", img.dataset.shape === next));
 }
 function setPlates() {
+  renderPicks();
   plates.forEach((img) => { img.src = `faces/${who}/${img.dataset.shape}.jpg`; });
   paint("rest");
 }
 function render() {
   const [name, role, pronoun] = ROLES[who];
   document.getElementById("name").textContent = name;
+  document.getElementById("face").setAttribute("aria-label", awake ? `Ask ${name}` : `Wake ${name}`);
+  for (const host of Object.keys(ROLES)) {
+    const button = document.getElementById(`pick-${host}`);
+    button.classList.toggle("is-picked", host === who);
+    button.setAttribute("aria-pressed", String(host === who));
+  }
   document.getElementById("role").textContent = role;
   document.getElementById("lead").textContent = awake
     ? `${name} is forward. Tap Listen, or type below.`
     : `Tap the face. ${pronoun} comes off the screen, says hello, then waits.`;
   document.getElementById("draft").placeholder = `Ask ${name}…`;
-  document.getElementById("pick-jonas").classList.toggle("is-picked", who === "jonas");
-  document.getElementById("pick-aureya").classList.toggle("is-picked", who === "aureya");
   document.getElementById("status").textContent = mode === "speaking" ? `${name} speaking` : mode === "listening" ? "Listening" : awake ? "With you" : "Waiting";
   document.getElementById("primary").textContent = mode === "listening" ? "Hearing you" : awake ? "Listen" : "Wake";
   stage.classList.toggle("is-awake", awake);
@@ -116,7 +138,7 @@ function speakCaption(caption) {
 async function speak(id) {
   const mine = ++token;
   const [caption, src] = LINES[who][id];
-  rec?.stop();
+  cancelRecognition();
   window.speechSynthesis?.cancel();
   audio.pause();
   stopPump();
@@ -148,6 +170,13 @@ async function speak(id) {
   setMode("ready");
   show(caption, ROLES[who][0], "Tap Listen when you want to answer.");
 }
+function cancelRecognition() {
+  if (!rec) return;
+  rec.onresult = rec.onerror = rec.onend = null;
+  rec.stop();
+  rec = null;
+}
+
 function listen() {
   const Ctor = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!Ctor) {
@@ -155,16 +184,17 @@ function listen() {
     document.getElementById("draft").focus();
     return;
   }
-  rec?.stop();
+  cancelRecognition();
   rec = new Ctor();
   rec.lang = speechLanguage();
   rec.interimResults = true;
   rec.continuous = false;
   let heard = "";
   rec.onresult = (ev) => {
-    heard = [...ev.results].map((row) => row[0]?.transcript || "").join(" ").trim();
+    const results = Array.from(ev.results);
+    heard = results.map((row) => row[0]?.transcript || "").join(" ").trim();
     show(heard || "Go ahead.", "You", "");
-    if ([...ev.results].some((row) => row.isFinal)) speak(matchLine(heard));
+    if (results.some((row) => row.isFinal)) speak(matchLine(heard));
   };
   rec.onerror = () => { if (!heard) { setMode("ready"); show("I couldn't hear the mic.", ROLES[who][0], "Type below instead."); } };
   rec.onend = () => { if (mode === "listening" && heard) speak(matchLine(heard)); else if (mode === "listening") setMode("ready"); };
@@ -175,7 +205,7 @@ function listen() {
 function stop() {
   token += 1;
   audio.pause();
-  rec?.stop();
+  cancelRecognition();
   window.speechSynthesis?.cancel();
   stopPump();
   setMode("ready");
@@ -183,7 +213,11 @@ function stop() {
 function pick(next) {
   if (next === who) return;
   who = next;
-  localStorage.setItem("matchapp-ai-persona", who);
+  try {
+    localStorage.setItem(personaKey, who);
+  } catch {
+    // The choice lasts for this session.
+  }
   stop();
   setPlates();
   show("Waiting on this side of the screen.", ROLES[who][0], "");
@@ -206,7 +240,7 @@ document.getElementById("primary").onclick = () => { if (mode === "listening") r
 document.getElementById("stop").onclick = stop;
 document.getElementById("pick-jonas").onclick = () => pick("jonas");
 document.getElementById("pick-aureya").onclick = () => pick("aureya");
-document.querySelectorAll("[data-line]").forEach((btn) => { btn.onclick = () => speak(btn.dataset.line); });
+document.querySelectorAll(".chip[data-line]").forEach((btn) => { btn.onclick = () => speak(btn.dataset.line); });
 document.getElementById("ask").onsubmit = (event) => {
   event.preventDefault();
   const text = document.getElementById("draft").value.trim();

@@ -42,7 +42,7 @@
             <button type="button" id="pick-jonas" class="is-picked">Jonas</button>
             <button type="button" id="pick-aureya">Aureya</button>
           </div>
-          <p class="said"><span id="who-said">Jonas</span><span id="caption">Waiting on this side of the screen.</span><span class="note" id="note"></span></p>
+          <p class="said" aria-live="polite"><span id="who-said">Jonas</span><span id="caption">Waiting on this side of the screen.</span><span class="note" id="note"></span></p>
           <div class="row">
             <button class="gold" id="primary" type="button">Wake</button>
             <button class="ghost" id="stop" type="button">Stop</button>
@@ -59,15 +59,10 @@
           </form>
         </section>
       </div>
-      <div class="tonight">
-        <button class="pick" data-line="feelgood" type="button"><span class="kicker">Warm</span><strong>The Intern</strong><span>Gentle, funny, easy to sink into</span></button>
-        <button class="pick" data-line="sports" type="button"><span class="kicker">Live</span><strong>A match on</strong><span>Stay with it while it happens</span></button>
-        <button class="pick" data-line="anime" type="button"><span class="kicker">Anime</span><strong>Spy x Family</strong><span>Bright, one perfect episode</span></button>
-        <button class="pick" data-line="where" type="button"><span class="kicker">Where</span><strong>Name a title</strong><span>Points you to where it plays</span></button>
-      </div>
+      <div class="tonight"></div>
     </div>
   </div>
   <audio id="voice" preload="none" playsinline></audio>
-  <script src="app.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>
