@@ -44,6 +44,10 @@ npm run dev        # dev server on http://localhost:8080
 
 ### Useful scripts
 
+Run tests in a clean checkout with Node 24. The suite checks the voice and face files for both hosts. Four checks require the original Grok authoring documents and skip when those files are absent.
+
+For a local build, leave `DATABASE_URL` unset. If it points to a database, the build applies pending migrations there. [Report a security issue privately](SECURITY.md).
+
 ```bash
 npm run build      # production build + database migrations
 npm run preview    # preview the production build

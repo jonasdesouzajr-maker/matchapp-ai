@@ -111,7 +111,15 @@ function main(argv) {
     process.exit(2);
   }
   const env = mergeAppEnv(readAppEnv(projectRoot()), process.env);
-  const child = spawn(command, args, { stdio: "inherit", env });
+  // On Windows the npm shim is a .cmd file. Launch Vite's JS entry
+  // directly so arguments never need to pass through a command shell.
+  const windowsVite = process.platform === "win32" && command === "vite";
+  const child = windowsVite
+    ? spawn(process.execPath, [join(projectRoot(), "node_modules/vite/bin/vite.js"), ...args], {
+        stdio: "inherit",
+        env,
+      })
+    : spawn(command, args, { stdio: "inherit", env });
   // The dev server is long-running and is stopped by signalling this wrapper.
   for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) {
     process.on(signal, () => child.kill(signal));
