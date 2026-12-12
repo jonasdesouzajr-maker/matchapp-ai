@@ -405,6 +405,7 @@ test("omits the extensions script when the deployer disables it", () => {
       '<html><head><script src="https://grok.com/grok-app-builder/extensions.js" data-project-id="old" defer></script></head></html>';
     const out = injectGrokPwaHead(baked, { appName: "Demo", projectId: "proj-123" });
     assert.doesNotMatch(out, /grok-app-builder\/extensions\.js/);
+    assert.match(out, /<!-- extensions disabled -->/);
     assert.match(out, /name="grok-project-id" content="proj-123"/);
     assert.match(out, /property="grok:app_id" content="proj-123"/);
     assert.match(out, /rel="manifest"/);

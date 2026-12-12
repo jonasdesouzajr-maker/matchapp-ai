@@ -384,7 +384,8 @@ export function grokOgHeadTags({
 function stripGrokExtensionsScript(html) {
   return String(html).replace(
     /<script\b[^>]*\bsrc\s*=\s*["'][^"']*\/grok-app-builder\/extensions\.js[^"']*["'][^>]*>\s*<\/script>/gi,
-    "",
+    // Preserve a tag boundary so the surrounding fragments cannot join.
+    "<!-- extensions disabled -->",
   );
 }
 

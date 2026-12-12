@@ -197,7 +197,11 @@ function tick(now) {
   }
   requestAnimationFrame(tick);
 }
-document.getElementById("face").onclick = () => { if (mode === "speaking") return; awake ? listen() : speak("greet"); };
+document.getElementById("face").onclick = () => {
+  if (mode === "speaking") return;
+  if (awake) listen();
+  else speak("greet");
+};
 document.getElementById("primary").onclick = () => { if (mode === "listening") return stop(); if (!awake) return speak("greet"); listen(); };
 document.getElementById("stop").onclick = stop;
 document.getElementById("pick-jonas").onclick = () => pick("jonas");
