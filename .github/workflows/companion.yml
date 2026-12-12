@@ -26,6 +26,20 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - name: Resolve security updates for the companion
+        run: |
+          npm pkg set "dependencies.better-auth=~1.7.7" "dependencies.vite=^8.3.3" "dependencies.zod=^4.6.6" "devDependencies.typescript-eslint=^8.73.0"
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm update cross-spawn seroval --package-lock-only --ignore-scripts --no-audit --no-fund
+          git diff --stat
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: companion-lock
+          path: |
+            package.json
+            package-lock.json
+          retention-days: 1
+      - run: npm audit --json > audit.json || node -e "const {metadata,vulnerabilities}=require('./audit.json');console.log(metadata?.vulnerabilities,Object.keys(vulnerabilities||{}));process.exit(1)"
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: python3 -m py_compile python/app.py
       - run: npm test
