@@ -5,6 +5,20 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    # Major bumps (e.g. eslint 10, globals 17, @types/node 26) break peer
+    # ranges of the current toolchain (typescript-eslint, react-hooks)
+    # and fail `npm install` on Vercel previews. Review majors manually.
+    # For 0.x packages a minor bump is breaking, so kysely / pglite /
+    # react-refresh minors are also manual (better-auth peers kysely ^0.28).
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "kysely"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "@electric-sql/pglite"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "eslint-plugin-react-refresh"
+        update-types: ["version-update:semver-minor"]
     groups:
       npm-minor-patch:
         update-types:
