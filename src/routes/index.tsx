@@ -5,9 +5,5 @@ export const Route = createFileRoute("/")({
   head: () => ({
     links: [{ rel: "preload", as: "image", href: "/faces/jonas/rest.jpg?v=board" }],
   }),
-  component: Home,
+  component: Companion,
 });
-
-function Home() {
-  return <Companion />;
-}
